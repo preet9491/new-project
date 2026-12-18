@@ -46,7 +46,7 @@ jobs:
         with:
           host: ${{ secrets.Dev_EC2_HOST }}
           username: ${{ secrets.Dev_EC2_USERNAME }}
-          key: ${{ secrets.EC2_SSH_KEY }}
+          key: ${{ secrets.Dev_EC2_SSH_KEY }}
           port: 22
           script: |
             docker pull ${{ secrets.DOCKER_USERNAME }}/insurance:develop
