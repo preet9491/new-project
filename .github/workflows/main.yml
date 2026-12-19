@@ -1,40 +1,30 @@
 
-name: Insurance Multi-Environment CI-CD
+name: Production Deployment
 
 on:
   push:
     branches:
-      - develop
       - main
 
 jobs:
-
-  build:
-    name: Build and Push Docker Image
+  deploy-production:
     runs-on: ubuntu-latest
+    environment: production
 
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Docker
-        uses: docker/setup-buildx-action@v3
-
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
+      - name: Deploy to Production EC2
+        uses: appleboy/ssh-action@v1.2.0
         with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
+          host: ${{ secrets.PROD_EC2_HOST }}
+          username: ${{ secrets.PROD_EC2_USER }}
+          key: ${{ secrets.PROD_EC2_SSH_KEY }}
+          script: |
+            docker pull YOUR_DOCKER_USERNAME/insurance:${{ github.sha }}
 
-      - name: Build and Push Image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: |
-            ${{ secrets.DOCKER_USERNAME }}/insurance:${{ github.sha }}
-            ${{ secrets.DOCKER_USERNAME }}/insurance:${{ github.ref == 'refs/heads/develop' && 'develop' || 'production' }}
+            docker stop insurance-app || true
+            docker rm insurance-app || true
 
+<<<<<<< HEAD
   deploy-development:
     name: Deploy to Development EC2
     runs-on: ubuntu-latest
@@ -92,3 +82,10 @@ jobs:
 
             sleep 5
             curl -f http://localhost:8080/health
+=======
+            docker run -d \
+              --name insurance-app \
+              --restart unless-stopped \
+              -p 8080:80 \
+              YOUR_DOCKER_USERNAME/insurance:${{ github.sha }}
+>>>>>>> 0de1788 (yugg)
