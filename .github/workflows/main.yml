@@ -1,0 +1,31 @@
+
+name: Production Deployment
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy-production:
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Deploy to Production EC2
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.PROD_EC2_HOST }}
+          username: ${{ secrets.PROD_EC2_USER }}
+          key: ${{ secrets.PROD_EC2_SSH_KEY }}
+          script: |
+            docker pull YOUR_DOCKER_USERNAME/insurance:${{ github.sha }}
+
+            docker stop insurance-app || true
+            docker rm insurance-app || true
+
+            docker run -d \
+              --name insurance-app \
+              --restart unless-stopped \
+              -p 8080:80 \
+              YOUR_DOCKER_USERNAME/insurance:${{ github.sha }}
